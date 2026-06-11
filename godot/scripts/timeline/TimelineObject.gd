@@ -24,7 +24,7 @@ var _alternate_node: Node3D = null
 ## ─── Lifecycle ──────────────────────────────────────────────────────────────────
 func _ready() -> void:
 	# Resolve alternate node
-	if alternate_node_path != "":
+	if not alternate_node_path.is_empty():
 		_alternate_node = get_node_or_null(alternate_node_path)
 
 	# Connect to the TimelineManager signal

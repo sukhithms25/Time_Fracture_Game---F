@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/levels/IntroCorridor.gd" id="2_corridor"]
 [ext_resource type="Script" path="res://scripts/interactables/TimelineZone.gd" id="3_tzone"]
 [ext_resource type="Script" path="res://scripts/interactables/ExitTrigger.gd" id="4_exit"]
+[ext_resource type="Script" path="res://scripts/interactables/Door.gd" id="5_door"]
 
 ; ─── Materials ────────────────────────────────────────────────────────────────────
 
@@ -245,29 +246,29 @@ alternate_node_path = NodePath("../FutureLights")
 [node name="Light1" type="OmniLight3D" parent="PastLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 9)
 light_color = Color(1.0, 0.8, 0.5, 1)
-light_energy = 1.2
-omni_range = 8.0
+light_energy = 3.0
+omni_range = 12.0
 shadow_enabled = true
 
 [node name="Light2" type="OmniLight3D" parent="PastLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 4)
 light_color = Color(1.0, 0.8, 0.5, 1)
-light_energy = 1.0
-omni_range = 8.0
+light_energy = 2.5
+omni_range = 12.0
 shadow_enabled = true
 
 [node name="Light3" type="OmniLight3D" parent="PastLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -2)
 light_color = Color(1.0, 0.75, 0.45, 1)
-light_energy = 1.0
-omni_range = 8.0
+light_energy = 2.5
+omni_range = 12.0
 shadow_enabled = true
 
 [node name="Light4" type="OmniLight3D" parent="PastLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -8)
 light_color = Color(1.0, 0.8, 0.5, 1)
-light_energy = 0.8
-omni_range = 8.0
+light_energy = 2.0
+omni_range = 12.0
 
 ; ═══════════════════════════════════════════════════════════════════════════════════
 ; LIGHTING — FUTURE (cold blue, facility damaged, some lights broken)
@@ -279,21 +280,21 @@ visible = false
 [node name="Light1" type="OmniLight3D" parent="FutureLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 9)
 light_color = Color(0.3, 0.5, 1.0, 1)
-light_energy = 0.4
-omni_range = 6.0
+light_energy = 1.5
+omni_range = 10.0
 
 [node name="Light2" type="OmniLight3D" parent="FutureLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -2)
 light_color = Color(0.25, 0.45, 0.9, 1)
-light_energy = 0.6
-omni_range = 7.0
+light_energy = 1.8
+omni_range = 10.0
 shadow_enabled = true
 
 [node name="Light3" type="OmniLight3D" parent="FutureLights"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -8)
 light_color = Color(0.2, 0.4, 0.85, 1)
-light_energy = 0.5
-omni_range = 6.0
+light_energy = 1.2
+omni_range = 10.0
 
 ; ═══════════════════════════════════════════════════════════════════════════════════
 ; TIMELINE ZONE — Area3D trigger at corridor midpoint (z ≈ 0)
@@ -309,37 +310,22 @@ script = ExtResource("3_tzone")
 shape = SubResource("shape_trigger")
 
 ; ═══════════════════════════════════════════════════════════════════════════════════
-; EXIT DOOR — PAST (locked, solid door blocks path)
+; EXIT DOOR — Uses Door.gd: exists in PAST (blocks player), removed in FUTURE
 ; ═══════════════════════════════════════════════════════════════════════════════════
 
-[node name="DoorPast" type="Node3D" parent="."]
+[node name="ExitDoor" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -11.5)
-script = ExtResource("1_tobj")
-visible_in_timeline = "PAST"
-alternate_node_path = NodePath("../DoorFuture")
+script = ExtResource("5_door")
+open_in_timeline = "FUTURE"
 
-[node name="Mesh" type="MeshInstance3D" parent="DoorPast"]
+[node name="Mesh" type="MeshInstance3D" parent="ExitDoor"]
 mesh = SubResource("mesh_door")
 surface_material_override/0 = SubResource("mat_door_past")
 
-[node name="Body" type="StaticBody3D" parent="DoorPast"]
+[node name="Body" type="StaticBody3D" parent="ExitDoor"]
 
-[node name="Col" type="CollisionShape3D" parent="DoorPast/Body"]
+[node name="Col" type="CollisionShape3D" parent="ExitDoor/Body"]
 shape = SubResource("shape_door")
-
-; ═══════════════════════════════════════════════════════════════════════════════════
-; EXIT DOOR — FUTURE (open, no collision, passage available)
-; ═══════════════════════════════════════════════════════════════════════════════════
-
-; Door frame stays visible in future (just shifted aside to look "open")
-[node name="DoorFuture" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 1.5, -11.5)
-visible = false
-
-[node name="Mesh" type="MeshInstance3D" parent="DoorFuture"]
-transform = Transform3D(0.5, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-mesh = SubResource("mesh_door")
-surface_material_override/0 = SubResource("mat_door_future")
 
 ; ═══════════════════════════════════════════════════════════════════════════════════
 ; EXIT TRIGGER — beyond the door (z ≈ -12.5)
