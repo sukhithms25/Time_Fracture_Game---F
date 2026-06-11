@@ -1,5 +1,8 @@
 # Godot 4 generated files
 godot/.godot/
+*.uid
+godot/scenes/node_3d.tscn
+time-fracture-*/
 
 # Exported builds
 godot/exports/windows/*

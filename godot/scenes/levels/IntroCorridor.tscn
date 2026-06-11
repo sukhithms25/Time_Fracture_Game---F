@@ -1,0 +1,355 @@
+[gd_scene load_steps=20 format=3 uid="uid://introcorridor001"]
+
+[ext_resource type="Script" path="res://scripts/timeline/TimelineObject.gd" id="1_tobj"]
+[ext_resource type="Script" path="res://scripts/levels/IntroCorridor.gd" id="2_corridor"]
+[ext_resource type="Script" path="res://scripts/interactables/TimelineZone.gd" id="3_tzone"]
+[ext_resource type="Script" path="res://scripts/interactables/ExitTrigger.gd" id="4_exit"]
+
+; ─── Materials ────────────────────────────────────────────────────────────────────
+
+[sub_resource type="StandardMaterial3D" id="mat_floor"]
+albedo_color = Color(0.18, 0.16, 0.14, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="mat_wall"]
+albedo_color = Color(0.22, 0.2, 0.18, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="mat_ceiling"]
+albedo_color = Color(0.15, 0.14, 0.13, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="mat_pipe"]
+albedo_color = Color(0.35, 0.3, 0.25, 1)
+roughness = 0.6
+metallic = 0.4
+
+[sub_resource type="StandardMaterial3D" id="mat_crate"]
+albedo_color = Color(0.4, 0.32, 0.2, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="mat_door_past"]
+albedo_color = Color(0.35, 0.25, 0.18, 1)
+roughness = 0.8
+metallic = 0.2
+
+[sub_resource type="StandardMaterial3D" id="mat_door_future"]
+albedo_color = Color(0.12, 0.15, 0.22, 1)
+roughness = 0.2
+emission_enabled = true
+emission = Color(0.05, 0.2, 0.5, 1)
+emission_energy_multiplier = 0.6
+
+[sub_resource type="StandardMaterial3D" id="mat_warning"]
+albedo_color = Color(0.8, 0.6, 0.1, 1)
+roughness = 0.7
+
+; ─── Meshes ───────────────────────────────────────────────────────────────────────
+
+[sub_resource type="BoxMesh" id="mesh_floor"]
+size = Vector3(4, 0.3, 25)
+
+[sub_resource type="BoxMesh" id="mesh_wall"]
+size = Vector3(0.4, 4, 25)
+
+[sub_resource type="BoxMesh" id="mesh_ceiling"]
+size = Vector3(4, 0.3, 25)
+
+[sub_resource type="BoxMesh" id="mesh_pipe"]
+size = Vector3(0.15, 0.15, 25)
+
+[sub_resource type="BoxMesh" id="mesh_crate"]
+size = Vector3(0.8, 0.8, 0.8)
+
+[sub_resource type="BoxMesh" id="mesh_crate_tall"]
+size = Vector3(0.6, 1.2, 0.6)
+
+[sub_resource type="BoxMesh" id="mesh_door"]
+size = Vector3(2.0, 3.0, 0.2)
+
+[sub_resource type="BoxMesh" id="mesh_warning_sign"]
+size = Vector3(0.8, 0.5, 0.05)
+
+; ─── Collision Shapes ─────────────────────────────────────────────────────────────
+
+[sub_resource type="BoxShape3D" id="shape_floor"]
+size = Vector3(4, 0.3, 25)
+
+[sub_resource type="BoxShape3D" id="shape_wall"]
+size = Vector3(0.4, 4, 25)
+
+[sub_resource type="BoxShape3D" id="shape_door"]
+size = Vector3(2.0, 3.0, 0.2)
+
+[sub_resource type="BoxShape3D" id="shape_trigger"]
+size = Vector3(3.5, 3.0, 2.0)
+
+; ═══════════════════════════════════════════════════════════════════════════════════
+; SCENE TREE
+; ═══════════════════════════════════════════════════════════════════════════════════
+
+[node name="IntroCorridor" type="Node3D"]
+script = ExtResource("2_corridor")
+
+; ─── Player Spawn (south end of corridor) ─────────────────────────────────────────
+[node name="PlayerSpawn" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 11)
+
+; ═══════════════════════════════════════════════════════════════════════════════════
+; STATIC GEOMETRY (always visible)
+; ═══════════════════════════════════════════════════════════════════════════════════
+
+; ─── Floor ────────────────────────────────────────────────────────────────────────
+[node name="Floor" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("mesh_floor")
+surface_material_override/0 = SubResource("mat_floor")
+
+[node name="Col" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("shape_floor")
+
+; ─── Ceiling ──────────────────────────────────────────────────────────────────────
+[node name="Ceiling" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.15, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Ceiling"]
+mesh = SubResource("mesh_ceiling")
+surface_material_override/0 = SubResource("mat_ceiling")
+
+; ─── Wall Left ────────────────────────────────────────────────────────────────────
+[node name="WallLeft" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 2, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="WallLeft"]
+mesh = SubResource("mesh_wall")
+surface_material_override/0 = SubResource("mat_wall")
+
+[node name="Col" type="CollisionShape3D" parent="WallLeft"]
+shape = SubResource("shape_wall")
+
+; ─── Wall Right ───────────────────────────────────────────────────────────────────
+[node name="WallRight" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 2, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="WallRight"]
+mesh = SubResource("mesh_wall")
+surface_material_override/0 = SubResource("mat_wall")
+
+[node name="Col" type="CollisionShape3D" parent="WallRight"]
+shape = SubResource("shape_wall")
+
+; ─── Back Wall (behind spawn) ─────────────────────────────────────────────────────
+[node name="WallBack" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 12.7)
+
+[node name="Mesh" type="MeshInstance3D" parent="WallBack"]
+mesh = SubResource("mesh_door")
+surface_material_override/0 = SubResource("mat_wall")
+
+[node name="Col" type="CollisionShape3D" parent="WallBack"]
+shape = SubResource("shape_door")
+
+; ═══════════════════════════════════════════════════════════════════════════════════
+; PIPES (ceiling detail)
+; ═══════════════════════════════════════════════════════════════════════════════════
+
+[node name="PipeLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 3.8, 0)
+mesh = SubResource("mesh_pipe")
+surface_material_override/0 = SubResource("mat_pipe")
+
+[node name="PipeRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 3.8, 0)
+mesh = SubResource("mesh_pipe")
+surface_material_override/0 = SubResource("mat_pipe")
+
+[node name="PipeCenter" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.9, 0)
+mesh = SubResource("mesh_pipe")
+surface_material_override/0 = SubResource("mat_pipe")
+
+; ═══════════════════════════════════════════════════════════════════════════════════
+; CRATES (corridor clutter)
+; ═══════════════════════════════════════════════════════════════════════════════════
+
+[node name="Crate1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.4, 9)
+mesh = SubResource("mesh_crate")
+surface_material_override/0 = SubResource("mat_crate")
+
+[node name="Crate2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0.6, 8.2)
+mesh = SubResource("mesh_crate_tall")
+surface_material_override/0 = SubResource("mat_crate")
+
+[node name="Crate3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.4, 3)
+mesh = SubResource("mesh_crate")
+surface_material_override/0 = SubResource("mat_crate")
+
+; ═══════════════════════════════════════════════════════════════════════════════════
+; WARNING SIGNS (wall detail)
+; ═══════════════════════════════════════════════════════════════════════════════════
+
+[node name="WarningSign1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.98, 2.5, 7)
+mesh = SubResource("mesh_warning_sign")
+surface_material_override/0 = SubResource("mat_warning")
+
+[node name="WarningSign2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.98, 2.5, -3)
+mesh = SubResource("mesh_warning_sign")
+surface_material_override/0 = SubResource("mat_warning")
+
+; ═══════════════════════════════════════════════════════════════════════════════════
+; WALL MESSAGE — "DO NOT TRUST THE GHOST" (z ≈ 5, corridor midpoint-ish)
+; ═══════════════════════════════════════════════════════════════════════════════════
+
+[node name="WallMessage" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, -1.98)
+pixel_size = 0.01
+text = "DO NOT TRUST THE GHOST"
+font_size = 64
+modulate = Color(0.9, 0.15, 0.1, 1)
+outline_modulate = Color(0.4, 0.05, 0.02, 1)
+outline_size = 8
+horizontal_alignment = 1
+vertical_alignment = 1
+width = 350.0
+billboard = 0
+
+; Second message on left wall
+[node name="WallMessage2" type="Label3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.98, 1.8, 4)
+pixel_size = 0.008
+text = "THEY ARE WATCHING"
+font_size = 48
+modulate = Color(0.8, 0.12, 0.08, 0.7)
+outline_modulate = Color(0.3, 0.04, 0.01, 1)
+outline_size = 6
+horizontal_alignment = 1
+vertical_alignment = 1
+width = 300.0
+
+; ═══════════════════════════════════════════════════════════════════════════════════
+; LIGHTING — PAST (warm orange, facility operational)
+; ═══════════════════════════════════════════════════════════════════════════════════
+
+[node name="PastLights" type="Node3D" parent="."]
+script = ExtResource("1_tobj")
+visible_in_timeline = "PAST"
+alternate_node_path = NodePath("../FutureLights")
+
+[node name="Light1" type="OmniLight3D" parent="PastLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 9)
+light_color = Color(1.0, 0.8, 0.5, 1)
+light_energy = 1.2
+omni_range = 8.0
+shadow_enabled = true
+
+[node name="Light2" type="OmniLight3D" parent="PastLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 4)
+light_color = Color(1.0, 0.8, 0.5, 1)
+light_energy = 1.0
+omni_range = 8.0
+shadow_enabled = true
+
+[node name="Light3" type="OmniLight3D" parent="PastLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -2)
+light_color = Color(1.0, 0.75, 0.45, 1)
+light_energy = 1.0
+omni_range = 8.0
+shadow_enabled = true
+
+[node name="Light4" type="OmniLight3D" parent="PastLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -8)
+light_color = Color(1.0, 0.8, 0.5, 1)
+light_energy = 0.8
+omni_range = 8.0
+
+; ═══════════════════════════════════════════════════════════════════════════════════
+; LIGHTING — FUTURE (cold blue, facility damaged, some lights broken)
+; ═══════════════════════════════════════════════════════════════════════════════════
+
+[node name="FutureLights" type="Node3D" parent="."]
+visible = false
+
+[node name="Light1" type="OmniLight3D" parent="FutureLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 9)
+light_color = Color(0.3, 0.5, 1.0, 1)
+light_energy = 0.4
+omni_range = 6.0
+
+[node name="Light2" type="OmniLight3D" parent="FutureLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -2)
+light_color = Color(0.25, 0.45, 0.9, 1)
+light_energy = 0.6
+omni_range = 7.0
+shadow_enabled = true
+
+[node name="Light3" type="OmniLight3D" parent="FutureLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -8)
+light_color = Color(0.2, 0.4, 0.85, 1)
+light_energy = 0.5
+omni_range = 6.0
+
+; ═══════════════════════════════════════════════════════════════════════════════════
+; TIMELINE ZONE — Area3D trigger at corridor midpoint (z ≈ 0)
+; ═══════════════════════════════════════════════════════════════════════════════════
+
+[node name="TimelineZone" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("3_tzone")
+
+[node name="Col" type="CollisionShape3D" parent="TimelineZone"]
+shape = SubResource("shape_trigger")
+
+; ═══════════════════════════════════════════════════════════════════════════════════
+; EXIT DOOR — PAST (locked, solid door blocks path)
+; ═══════════════════════════════════════════════════════════════════════════════════
+
+[node name="DoorPast" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -11.5)
+script = ExtResource("1_tobj")
+visible_in_timeline = "PAST"
+alternate_node_path = NodePath("../DoorFuture")
+
+[node name="Mesh" type="MeshInstance3D" parent="DoorPast"]
+mesh = SubResource("mesh_door")
+surface_material_override/0 = SubResource("mat_door_past")
+
+[node name="Body" type="StaticBody3D" parent="DoorPast"]
+
+[node name="Col" type="CollisionShape3D" parent="DoorPast/Body"]
+shape = SubResource("shape_door")
+
+; ═══════════════════════════════════════════════════════════════════════════════════
+; EXIT DOOR — FUTURE (open, no collision, passage available)
+; ═══════════════════════════════════════════════════════════════════════════════════
+
+; Door frame stays visible in future (just shifted aside to look "open")
+[node name="DoorFuture" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 1.5, -11.5)
+visible = false
+
+[node name="Mesh" type="MeshInstance3D" parent="DoorFuture"]
+transform = Transform3D(0.5, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("mesh_door")
+surface_material_override/0 = SubResource("mat_door_future")
+
+; ═══════════════════════════════════════════════════════════════════════════════════
+; EXIT TRIGGER — beyond the door (z ≈ -12.5)
+; ═══════════════════════════════════════════════════════════════════════════════════
+
+[node name="ExitTrigger" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -12.5)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("4_exit")
+
+[node name="Col" type="CollisionShape3D" parent="ExitTrigger"]
+shape = SubResource("shape_trigger")

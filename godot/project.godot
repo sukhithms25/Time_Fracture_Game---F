@@ -8,17 +8,22 @@
 
 config_version=5
 
+[animation]
+
+compatibility/default_parent_skeleton_in_mesh_instance_3d=true
+
 [application]
 
 config/name="Time Fracture"
 config/description="A first-person puzzle game where you switch between past and future timelines to solve environmental puzzles."
 run/main_scene="res://scenes/core/Game.tscn"
-config/features=PackedStringArray("4.4", "Forward Plus")
+config/features=PackedStringArray("4.6", "Forward Plus")
 config/icon="res://icon.svg"
 
 [autoload]
 
 TimelineManager="*res://scripts/managers/TimelineManager.gd"
+ObjectiveManager="*res://scripts/managers/ObjectiveManager.gd"
 
 [display]
 
@@ -80,6 +85,5 @@ pause={
 
 [rendering]
 
-renderer/rendering_method="forward_plus"
 anti_aliasing/quality/msaa_3d=2
 environment/defaults/default_clear_color=Color(0.05, 0.05, 0.08, 1)
