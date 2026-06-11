@@ -1,0 +1,258 @@
+[gd_scene load_steps=22 format=3 uid="uid://room1temporal001"]
+
+[ext_resource type="Script" path="res://scripts/timeline/TimelineObject.gd" id="1_tobj"]
+
+; ─── Materials ────────────────────────────────────────────────────────────────────
+
+[sub_resource type="StandardMaterial3D" id="mat_floor"]
+albedo_color = Color(0.25, 0.22, 0.2, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="mat_wall"]
+albedo_color = Color(0.3, 0.28, 0.25, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="mat_ceiling"]
+albedo_color = Color(0.2, 0.18, 0.17, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="mat_bridge_past"]
+albedo_color = Color(0.5, 0.35, 0.2, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="mat_bridge_future"]
+albedo_color = Color(0.1, 0.6, 0.9, 0.7)
+roughness = 0.1
+emission_enabled = true
+emission = Color(0.1, 0.5, 0.9, 1)
+emission_energy_multiplier = 1.5
+transparency = 1
+
+[sub_resource type="StandardMaterial3D" id="mat_pillar_past"]
+albedo_color = Color(0.45, 0.35, 0.25, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="mat_pillar_future"]
+albedo_color = Color(0.08, 0.12, 0.2, 1)
+roughness = 0.15
+emission_enabled = true
+emission = Color(0.0, 0.3, 0.7, 1)
+emission_energy_multiplier = 0.8
+
+[sub_resource type="StandardMaterial3D" id="mat_crate_past"]
+albedo_color = Color(0.55, 0.4, 0.25, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="mat_crate_future"]
+albedo_color = Color(0.15, 0.2, 0.3, 1)
+roughness = 0.2
+emission_enabled = true
+emission = Color(0.05, 0.15, 0.4, 1)
+emission_energy_multiplier = 0.5
+
+; ─── Meshes ───────────────────────────────────────────────────────────────────────
+
+[sub_resource type="BoxMesh" id="mesh_floor"]
+size = Vector3(20, 0.5, 20)
+
+[sub_resource type="BoxMesh" id="mesh_ceiling"]
+size = Vector3(20, 0.3, 20)
+
+[sub_resource type="BoxMesh" id="mesh_wall_ns"]
+size = Vector3(20, 5, 0.5)
+
+[sub_resource type="BoxMesh" id="mesh_wall_ew"]
+size = Vector3(0.5, 5, 20)
+
+[sub_resource type="BoxMesh" id="mesh_bridge_past"]
+size = Vector3(4, 0.3, 6)
+
+[sub_resource type="BoxMesh" id="mesh_bridge_future"]
+size = Vector3(4, 0.15, 6)
+
+[sub_resource type="BoxMesh" id="mesh_pillar"]
+size = Vector3(1, 3, 1)
+
+[sub_resource type="CylinderMesh" id="mesh_cylinder"]
+top_radius = 0.4
+bottom_radius = 0.4
+height = 3.0
+
+[sub_resource type="BoxMesh" id="mesh_crate"]
+size = Vector3(1.2, 1.2, 1.2)
+
+; ─── Collision Shapes ─────────────────────────────────────────────────────────────
+
+[sub_resource type="BoxShape3D" id="shape_floor"]
+size = Vector3(20, 0.5, 20)
+
+[sub_resource type="BoxShape3D" id="shape_bridge"]
+size = Vector3(4, 0.3, 6)
+
+; ═══════════════════════════════════════════════════════════════════════════════════
+; SCENE TREE
+; ═══════════════════════════════════════════════════════════════════════════════════
+
+[node name="Room1_TemporalBridge" type="Node3D"]
+
+; ─── Spawn ────────────────────────────────────────────────────────────────────────
+[node name="PlayerSpawn" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 8)
+
+; ─── Lighting ─────────────────────────────────────────────────────────────────────
+[node name="DirectionalLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.433, 0.25, 0, 0.5, 0.866, -0.5, -0.75, 0.433, 0, 10, 0)
+light_color = Color(1.0, 0.95, 0.88, 1)
+light_energy = 0.7
+shadow_enabled = true
+
+[node name="AmbientPast" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
+light_color = Color(1.0, 0.8, 0.5, 1)
+light_energy = 0.5
+omni_range = 18.0
+
+[node name="AmbientFuture" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
+light_color = Color(0.3, 0.5, 1.0, 1)
+light_energy = 0.7
+omni_range = 18.0
+visible = false
+
+; ─── Floor ────────────────────────────────────────────────────────────────────────
+[node name="Floor" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+
+[node name="FloorMesh" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("mesh_floor")
+surface_material_override/0 = SubResource("mat_floor")
+
+[node name="FloorCol" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("shape_floor")
+
+; ─── Ceiling ──────────────────────────────────────────────────────────────────────
+[node name="Ceiling" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
+
+[node name="CeilingMesh" type="MeshInstance3D" parent="Ceiling"]
+mesh = SubResource("mesh_ceiling")
+surface_material_override/0 = SubResource("mat_ceiling")
+
+; ─── Walls ────────────────────────────────────────────────────────────────────────
+[node name="WallNorth" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -10)
+
+[node name="Mesh" type="MeshInstance3D" parent="WallNorth"]
+mesh = SubResource("mesh_wall_ns")
+surface_material_override/0 = SubResource("mat_wall")
+
+[node name="WallSouth" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 10)
+
+[node name="Mesh" type="MeshInstance3D" parent="WallSouth"]
+mesh = SubResource("mesh_wall_ns")
+surface_material_override/0 = SubResource("mat_wall")
+
+[node name="WallEast" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 2.5, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="WallEast"]
+mesh = SubResource("mesh_wall_ew")
+surface_material_override/0 = SubResource("mat_wall")
+
+[node name="WallWest" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 2.5, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="WallWest"]
+mesh = SubResource("mesh_wall_ew")
+surface_material_override/0 = SubResource("mat_wall")
+
+; ─── TIMELINE: Bridge (PAST — wooden, solid) ──────────────────────────────────────
+[node name="BridgePast" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+script = ExtResource("1_tobj")
+visible_in_timeline = "PAST"
+alternate_node_path = NodePath("../BridgeFuture")
+
+[node name="Mesh" type="MeshInstance3D" parent="BridgePast"]
+mesh = SubResource("mesh_bridge_past")
+surface_material_override/0 = SubResource("mat_bridge_past")
+
+[node name="Body" type="StaticBody3D" parent="BridgePast"]
+
+[node name="Col" type="CollisionShape3D" parent="BridgePast/Body"]
+shape = SubResource("shape_bridge")
+
+; ─── TIMELINE: Bridge (FUTURE — glowing energy) ──────────────────────────────────
+[node name="BridgeFuture" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+visible = false
+
+[node name="Mesh" type="MeshInstance3D" parent="BridgeFuture"]
+mesh = SubResource("mesh_bridge_future")
+surface_material_override/0 = SubResource("mat_bridge_future")
+
+[node name="Body" type="StaticBody3D" parent="BridgeFuture"]
+
+[node name="Col" type="CollisionShape3D" parent="BridgeFuture/Body"]
+shape = SubResource("shape_bridge")
+
+; ─── TIMELINE: Left Pillar (PAST — stone block) ──────────────────────────────────
+[node name="PillarLeftPast" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 1.5, 0)
+script = ExtResource("1_tobj")
+visible_in_timeline = "PAST"
+alternate_node_path = NodePath("../PillarLeftFuture")
+
+[node name="Mesh" type="MeshInstance3D" parent="PillarLeftPast"]
+mesh = SubResource("mesh_pillar")
+surface_material_override/0 = SubResource("mat_pillar_past")
+
+; ─── TIMELINE: Left Pillar (FUTURE — cylinder) ──────────────────────────────────
+[node name="PillarLeftFuture" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 1.5, 0)
+visible = false
+
+[node name="Mesh" type="MeshInstance3D" parent="PillarLeftFuture"]
+mesh = SubResource("mesh_cylinder")
+surface_material_override/0 = SubResource("mat_pillar_future")
+
+; ─── TIMELINE: Right Pillar (PAST — stone block) ─────────────────────────────────
+[node name="PillarRightPast" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1.5, 0)
+script = ExtResource("1_tobj")
+visible_in_timeline = "PAST"
+alternate_node_path = NodePath("../PillarRightFuture")
+
+[node name="Mesh" type="MeshInstance3D" parent="PillarRightPast"]
+mesh = SubResource("mesh_pillar")
+surface_material_override/0 = SubResource("mat_pillar_past")
+
+; ─── TIMELINE: Right Pillar (FUTURE — cylinder) ──────────────────────────────────
+[node name="PillarRightFuture" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1.5, 0)
+visible = false
+
+[node name="Mesh" type="MeshInstance3D" parent="PillarRightFuture"]
+mesh = SubResource("mesh_cylinder")
+surface_material_override/0 = SubResource("mat_pillar_future")
+
+; ─── TIMELINE: Crate near spawn (PAST — wooden) ──────────────────────────────────
+[node name="CratePast" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.6, 6)
+script = ExtResource("1_tobj")
+visible_in_timeline = "PAST"
+alternate_node_path = NodePath("../CrateFuture")
+
+[node name="Mesh" type="MeshInstance3D" parent="CratePast"]
+mesh = SubResource("mesh_crate")
+surface_material_override/0 = SubResource("mat_crate_past")
+
+; ─── TIMELINE: Crate near spawn (FUTURE — tech container) ────────────────────────
+[node name="CrateFuture" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.6, 6)
+visible = false
+
+[node name="Mesh" type="MeshInstance3D" parent="CrateFuture"]
+mesh = SubResource("mesh_crate")
+surface_material_override/0 = SubResource("mat_crate_future")
